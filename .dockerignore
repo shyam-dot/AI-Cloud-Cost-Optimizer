@@ -1,0 +1,18 @@
+# Both backend/Dockerfile and frontend/Dockerfile build with the repo root
+# as context, so this is the only .dockerignore Docker actually reads
+# (a .dockerignore placed inside backend/ or frontend/ would be ignored).
+
+backend/venv/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/**/*.pyc
+backend/data/app.db
+backend/app/ml/artifacts/
+backend/tests/
+backend/.pytest_cache/
+
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+
+.git/

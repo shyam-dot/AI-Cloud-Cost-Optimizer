@@ -1,0 +1,42 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "127.0.0.1:8020:8020"
+    volumes:
+      - backend_data:/app/backend/data
+      - ml_artifacts:/app/backend/app/ml/artifacts
+      - dataset:/app/data
+    environment:
+      # Ollama runs on the host, not in this compose stack. host.docker.internal
+      # resolves to the host machine on Docker Desktop (Mac/Windows); the
+      # extra_hosts entry below makes it resolve on Linux too.
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen2.5:7b}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8020/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      # Generous: first container start bootstraps the dataset, seeds the
+      # DB, and trains both ML models before the API is even listening.
+      start_period: 90s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  backend_data:
+  ml_artifacts:
+  dataset:

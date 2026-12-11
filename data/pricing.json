@@ -1,0 +1,50 @@
+{
+  "provider": "azure",
+  "currency": "INR",
+  "updated": "2026-09-01",
+  "compute": [
+    { "instance_type": "B1s",    "vcpu": 1,  "memory_gb": 1,   "hourly_rate": 0.85,  "category": "burstable" },
+    { "instance_type": "B2s",    "vcpu": 2,  "memory_gb": 4,   "hourly_rate": 3.4,   "category": "burstable" },
+    { "instance_type": "B4ms",   "vcpu": 4,  "memory_gb": 16,  "hourly_rate": 13.6,  "category": "burstable" },
+    { "instance_type": "D2s_v5", "vcpu": 2,  "memory_gb": 8,   "hourly_rate": 7.9,   "category": "general_purpose" },
+    { "instance_type": "D4s_v5", "vcpu": 4,  "memory_gb": 16,  "hourly_rate": 15.8,  "category": "general_purpose" },
+    { "instance_type": "D8s_v5", "vcpu": 8,  "memory_gb": 32,  "hourly_rate": 31.6,  "category": "general_purpose" },
+    { "instance_type": "D16s_v5","vcpu": 16, "memory_gb": 64,  "hourly_rate": 63.2,  "category": "general_purpose" },
+    { "instance_type": "E2s_v5", "vcpu": 2,  "memory_gb": 16,  "hourly_rate": 10.4,  "category": "memory_optimized" },
+    { "instance_type": "E4s_v5", "vcpu": 4,  "memory_gb": 32,  "hourly_rate": 20.8,  "category": "memory_optimized" },
+    { "instance_type": "E8s_v5", "vcpu": 8,  "memory_gb": 64,  "hourly_rate": 41.6,  "category": "memory_optimized" },
+    { "instance_type": "F2s_v2", "vcpu": 2,  "memory_gb": 4,   "hourly_rate": 6.9,   "category": "compute_optimized" },
+    { "instance_type": "F4s_v2", "vcpu": 4,  "memory_gb": 8,   "hourly_rate": 13.8,  "category": "compute_optimized" },
+    { "instance_type": "F8s_v2", "vcpu": 8,  "memory_gb": 16,  "hourly_rate": 27.6,  "category": "compute_optimized" },
+    { "instance_type": "NC6s_v3","vcpu": 6,  "memory_gb": 112, "hourly_rate": 249.0, "category": "gpu" }
+  ],
+  "storage": [
+    { "storage_type": "Standard_HDD",  "unit": "GB-month", "rate": 3.2 },
+    { "storage_type": "Standard_SSD",  "unit": "GB-month", "rate": 6.5 },
+    { "storage_type": "Premium_SSD",   "unit": "GB-month", "rate": 12.8 },
+    { "storage_type": "Blob_Hot",      "unit": "GB-month", "rate": 1.7 },
+    { "storage_type": "Blob_Cool",     "unit": "GB-month", "rate": 0.9 },
+    { "storage_type": "Blob_Archive",  "unit": "GB-month", "rate": 0.15 }
+  ],
+  "network": [
+    { "network_type": "egress_internet", "unit": "GB", "rate": 6.8 },
+    { "network_type": "egress_intra_region", "unit": "GB", "rate": 0.8 },
+    { "network_type": "ingress", "unit": "GB", "rate": 0.0 }
+  ],
+  "database": [
+    { "service": "SQL_Database_Basic",    "unit": "hour", "rate": 1.1 },
+    { "service": "SQL_Database_Standard", "unit": "hour", "rate": 5.4 },
+    { "service": "SQL_Database_Premium",  "unit": "hour", "rate": 22.6 },
+    { "service": "CosmosDB_RU",           "unit": "100_RU_hour", "rate": 0.72 }
+  ],
+  "regions": [
+    "centralindia", "eastus", "westeurope", "southeastasia", "uksouth"
+  ],
+  "region_multiplier": {
+    "centralindia": 1.0,
+    "eastus": 1.05,
+    "westeurope": 1.15,
+    "southeastasia": 1.08,
+    "uksouth": 1.12
+  }
+}
