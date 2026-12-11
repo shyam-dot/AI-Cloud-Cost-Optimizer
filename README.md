@@ -25,7 +25,7 @@ ai-cloud-cost-optimizer/
 │   │   │   └── artifacts/  Trained models + metrics.json (generated, gitignored)
 │   │   └── main.py
 │   ├── data/           app.db (generated, gitignored)
-│   ├── tests/          pytest — 47 tests
+│   ├── tests/          pytest — 57 tests
 │   ├── Dockerfile
 │   └── entrypoint.sh   First-run bootstrap (generate → seed → train) then serve
 ├── frontend/           React + TypeScript + Vite + Tailwind + shadcn/ui
@@ -114,7 +114,7 @@ with a clear message if `scripts/train_models.py` hasn't been run yet.
 `/recommendations` needs no trained model — it's pure rules over the
 ingested data and `data/pricing.json`.
 
-Run `pytest` from `backend/` (47 tests) to exercise the analytics,
+Run `python -m pytest` from `backend/` (57 tests) to exercise the analytics,
 CSV-validation, ML (forecasting/anomaly-detection), pricing-lookup,
 optimization-engine, simulator, and AI-context/resource-matching logic —
 all of it runs against synthetic in-memory data with Ollama calls mocked
@@ -256,6 +256,31 @@ kept current; keep Python pins current as part of deployment maintenance.
 docker compose up --build
 ```
 
+For optional Ollama integration, copy `.env.example` to `.env` and adjust the
+model or host URL before starting the stack.
+
+The Compose file builds both images from the repository root, binds the UI to
+`http://localhost:5173` and the API to `http://localhost:8020`, and waits for
+the backend health check before starting nginx. The first backend start
+generates demo data, seeds SQLite and trains the forecast/anomaly models.
+Persistent named volumes keep the database, dataset and trained artifacts
+between restarts. Stop the containers with `docker compose down`; add
+`--volumes` only when you intentionally want to erase that local demo state.
+Set `OLLAMA_BASE_URL` and `OLLAMA_MODEL` in a root `.env` file to configure
+the optional AI service.
+
+### Postman API collection
+
+Import [`postman/CloudTrim.postman_collection.json`](postman/CloudTrim.postman_collection.json)
+and [`postman/CloudTrim Local.postman_environment.json`](postman/CloudTrim%20Local.postman_environment.json)
+into Postman, then select the **CloudTrim Local** environment. Start the API
+with Docker Compose or run FastAPI locally first. The collection covers health,
+dataset upload and reads, analytics, forecasting, anomalies, recommendations,
+simulator scenarios, and the optional Ollama endpoints. The upload request
+uses append mode; select `postman/fixtures/sample_usage.csv` for its file field.
+Running it again adds another sample row. Forecast/anomaly and AI requests may
+return `503` until their model artifacts or Ollama are available.
+
 This builds and runs both containers:
 - **backend** (`backend/Dockerfile`) — on first start, `entrypoint.sh`
   generates the synthetic dataset, seeds the database, and trains both ML
@@ -281,11 +306,9 @@ directories — the root-level `.dockerignore` is the one Docker actually
 reads (a `.dockerignore` inside `backend/` or `frontend/` would be silently
 ignored, since Docker only looks in the context root).
 
-> This Docker setup was authored and carefully reviewed (YAML parsed,
-> shell script syntax-checked, file paths traced through both Dockerfiles
-> by hand) but not build-tested end-to-end, since this dev environment
-> doesn't have Docker installed. Run `docker compose up --build` and let me
-> know if anything doesn't come up cleanly.
+> Docker is not installed in this environment, so the images could not be
+> built or launched here. Run `docker compose up --build` on a machine with
+> Docker Desktop or Docker Engine to verify container startup end to end.
 
 ## Data
 

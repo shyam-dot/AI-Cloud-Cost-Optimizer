@@ -1,0 +1,2 @@
+timestamp,cloud_provider,region,service,resource_id,resource_type,instance_type,cpu_utilization,memory_utilization,network_in,network_out,storage_used,running_hours,request_count,cost
+2026-01-01,azure,eastus,Virtual Machines,vm-postman-0001,vm,D2s_v5,42.5,50.0,12.0,18.0,64.0,24.0,1250,18.75

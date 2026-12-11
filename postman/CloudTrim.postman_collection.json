@@ -1,0 +1,76 @@
+{
+  "info": {
+    "_postman_id": "7e40cf11-7e63-4b8f-a3c5-37c7e827c270",
+    "name": "CloudTrim API",
+    "description": "Smoke and workflow requests for the local CloudTrim FastAPI service. Set baseUrl in the companion environment. Forecast, anomaly, and AI endpoints can return 503 when their optional model services are unavailable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8020" },
+    { "key": "resourceId", "value": "vm-0001" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/health" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('returns healthy', function () {", "  pm.response.to.have.status(200);", "  pm.expect(pm.response.json().status).to.eql('ok');", "});"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Data",
+      "item": [
+        {
+          "name": "Dataset summary",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/data/summary" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('returns dataset summary', function () {", "  pm.response.to.have.status(200);", "  pm.expect(pm.response.json()).to.have.property('total_records');", "});"] } }]
+        },
+        {
+          "name": "Usage records (paginated)",
+          "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/data/records?limit=25&offset=0", "host": ["{{baseUrl}}"], "path": ["data", "records"], "query": [{ "key": "limit", "value": "25" }, { "key": "offset", "value": "0" }] } }
+        },
+        {
+          "name": "Upload sample CSV (append)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": null, "description": "Select postman/fixtures/sample_usage.csv from this repository. The upload appends one row each time it runs." }] },
+            "url": { "raw": "{{baseUrl}}/data/upload?mode=append", "host": ["{{baseUrl}}"], "path": ["data", "upload"], "query": [{ "key": "mode", "value": "append" }] },
+            "description": "In Postman, choose the included postman/fixtures/sample_usage.csv for the file field. Uses append to avoid deleting existing data; each run adds one sample row."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('CSV was accepted', function () {", "  pm.response.to.have.status(200);", "  pm.expect(pm.response.json().rows_ingested).to.be.greaterThan(0);", "});"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        { "name": "Cost trend", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/analytics/trend?granularity=daily", "host": ["{{baseUrl}}"], "path": ["analytics", "trend"], "query": [{ "key": "granularity", "value": "daily" }] } } },
+        { "name": "Cost breakdown", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/analytics/breakdown?dimension=service", "host": ["{{baseUrl}}"], "path": ["analytics", "breakdown"], "query": [{ "key": "dimension", "value": "service" }] } } },
+        { "name": "Top resources", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/analytics/top-resources?limit=10", "host": ["{{baseUrl}}"], "path": ["analytics", "top-resources"], "query": [{ "key": "limit", "value": "10" }] } } }
+      ]
+    },
+    {
+      "name": "Optimization and models",
+      "item": [
+        { "name": "Forecast", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/forecast?horizon_days=30", "host": ["{{baseUrl}}"], "path": ["forecast"], "query": [{ "key": "horizon_days", "value": "30" }] }, "description": "Returns 503 until the forecasting model is trained." } },
+        { "name": "Anomalies", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/anomalies?limit=50", "host": ["{{baseUrl}}"], "path": ["anomalies"], "query": [{ "key": "limit", "value": "50" }] }, "description": "Returns 503 until the anomaly model is trained." } },
+        { "name": "Model metrics", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/models/metrics" } },
+        { "name": "Recommendations", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/recommendations?limit=25", "host": ["{{baseUrl}}"], "path": ["recommendations"], "query": [{ "key": "limit", "value": "25" }] } } },
+        { "name": "Simulator scenarios", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/simulator/scenarios" } },
+        { "name": "Run VM capacity scenario", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/simulator/run?scenario=reduce_vm_capacity&percent=20", "host": ["{{baseUrl}}"], "path": ["simulator", "run"], "query": [{ "key": "scenario", "value": "reduce_vm_capacity" }, { "key": "percent", "value": "20" }] }, "description": "Requires usage data. Docker Compose bootstraps the demo dataset on first start." } }
+      ]
+    },
+    {
+      "name": "AI (optional Ollama)",
+      "item": [
+        { "name": "AI status", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/ai/status" } },
+        { "name": "Ask cost question", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"question\": \"Which services have the highest total cost?\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/ai/chat" }, "description": "Requires Ollama and the configured model; returns 503 if Ollama is unavailable." },
+        { "name": "Explain a resource recommendation", "request": { "method": "POST", "header": [], "url": "{{baseUrl}}/ai/explain/{{resourceId}}" }, "description": "Requires an existing resource ID and Ollama. Set resourceId in the collection or environment." }
+      ]
+    }
+  ]
+}
